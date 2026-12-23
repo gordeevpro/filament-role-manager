@@ -11,6 +11,7 @@ use GordeevPro\StarterKit\Filament\Roles\Concerns\SyncsRolePermissions;
 use GordeevPro\StarterKit\Filament\Roles\RoleResource;
 use GordeevPro\StarterKit\Permissions\Roles;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Js;
 
 class EditRole extends EditRecord
 {
@@ -28,8 +29,15 @@ class EditRole extends EditRecord
         return Roles::description($this->roleName());
     }
 
+    protected function getFormActions(): array
+    {
+        return [];
+    }
+
     protected function getHeaderActions(): array
     {
+        $cancelUrl = $this->previousUrl ?? static::getResource()::getUrl();
+
         return [
             Action::make('restoreDefaults')
                 ->label(__('starter-kit::permissions.defaults.action'))
@@ -52,6 +60,14 @@ class EditRole extends EditRecord
                         ->success()
                         ->send();
                 }),
+            Action::make('cancelFromHeader')
+                ->label(__('filament-panels::resources/pages/edit-record.form.actions.cancel.label'))
+                ->alpineClickHandler('document.referrer ? window.history.back() : (window.location.href = ' . Js::from($cancelUrl) . ')')
+                ->color('gray'),
+            Action::make('saveFromHeader')
+                ->label(__('filament-panels::resources/pages/edit-record.form.actions.save.label'))
+                ->icon(Heroicon::OutlinedCheck)
+                ->action(fn () => $this->save()),
             DeleteAction::make()
                 ->modalDescription(fn (): string => __('starter-kit::permissions.delete.users', ['count' => Roles::usersCount($this->getRecord())])),
         ];
